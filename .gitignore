@@ -1,0 +1,10 @@
+
+#######
+# Env 
+.direnv 
+.envrc
+
+
+#########
+# Build 
+build/

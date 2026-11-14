@@ -1,0 +1,20 @@
+project('cue', 'c', default_options: ['c_std=99'], meson_version: '>=1.8.0')
+wl_mod = import('wayland')
+
+wayland_client_dep = dependency('wayland-client')
+wayland_protocol_dep = dependency('wayland-protocols')
+wlr_protocols_dep = dependency('wlr-protocols')
+
+wlr_protocols_dir = wlr_protocols_dep.get_variable('pkgdatadir')
+
+layer_shell_xml = wlr_protocols_dir / 'unstable/wlr-layer-shell-unstable-v1.xml'
+layer_shell_sources = wl_mod.scan_xml(layer_shell_xml)
+
+xdg_shell_xml = wl_mod.find_protocol('xdg-shell')
+xdg_shell_sources = wl_mod.scan_xml(xdg_shell_xml)
+
+executable(
+  'cue',
+  'src/cue.c',
+  dependencies: [wayland_client_dep],
+)
