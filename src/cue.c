@@ -1,6 +1,5 @@
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <stdio.h>
-#include <stdlib.h>
 #include <systemd/sd-bus.h>
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>

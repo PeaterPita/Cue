@@ -20,4 +20,5 @@ executable(
   layer_shell_sources,
   xdg_shell_sources,
   dependencies: [wayland_client_dep, systemd_dep],
+  install: true,
 )

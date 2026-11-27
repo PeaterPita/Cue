@@ -11,22 +11,11 @@
       };
     in
     {
-
-      devShells.${system}.default = pkgs.mkShell {
-
-        nativeBuildInputs = with pkgs; [
-          pkg-config
-          wayland-scanner
-          meson
-          ninja
-        ];
-
-        buildInputs = with pkgs; [
-          wayland
-          wayland-protocols
-          wlr-protocols
-          systemd
-        ];
+      packages.${system} = rec {
+        cue = pkgs.callPackage ./nix { };
+        default = cue;
       };
+
+      devShells.${system}.default = pkgs.mkShell { inputFrom = [ self.packages.${system}.cue ]; };
     };
 }
