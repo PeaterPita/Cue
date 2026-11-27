@@ -1,6 +1,7 @@
-project('cue', 'c', default_options: ['c_std=99'], meson_version: '>=1.8.0')
+project('cue', 'c', default_options: ['c_std=c99'], meson_version: '>=1.8.0')
 wl_mod = import('wayland')
 
+systemd_dep = dependency('libsystemd')
 wayland_client_dep = dependency('wayland-client')
 wayland_protocol_dep = dependency('wayland-protocols')
 wlr_protocols_dep = dependency('wlr-protocols')
@@ -16,5 +17,7 @@ xdg_shell_sources = wl_mod.scan_xml(xdg_shell_xml)
 executable(
   'cue',
   'src/cue.c',
-  dependencies: [wayland_client_dep],
+  layer_shell_sources,
+  xdg_shell_sources,
+  dependencies: [wayland_client_dep, systemd_dep],
 )

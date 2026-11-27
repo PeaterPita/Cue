@@ -25,6 +25,7 @@
           wayland
           wayland-protocols
           wlr-protocols
+          systemd
         ];
       };
     };
