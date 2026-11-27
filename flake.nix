@@ -16,6 +16,11 @@
         default = cue;
       };
 
+      homeManagerModules = rec {
+        cue = import ./nix/hm.nix { package = self.packages.${pkgs.stdenv.hostPlatform.system}.cue; };
+        default = cue;
+      };
+
       devShells.${system}.default = pkgs.mkShell { inputFrom = [ self.packages.${system}.cue ]; };
     };
 }
