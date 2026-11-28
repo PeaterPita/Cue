@@ -6,10 +6,49 @@
 > Hand-Crafted Slop
 
 
-## Installation 
+## Installation / Usage
 > [!WARNING]
 > In-Progress
 
+<details> 
+<summmary>Nix-Flake Users</summary>
+
+The flake provided in this repository contains both a package declaration; aswell as some home manager options.
+
+
+Add the Cue Flake Input 
+```nix 
+cue = {
+    url = "github:PeaterPita/Cue";
+    inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+Now cue can either be used through the package, or through the HM module. Below are both options 
+
+1. HM Module (Recommended)
+
+```nix 
+
+# The module first needs importing
+imports = [inputs.cue.homeManagerModules.cue];
+
+# ...
+
+services.cue = {
+    enable = true;
+};
+
+```
+
+
+2. Standard Package 
+> [!WARNING]
+> Using the Home manager module is preferred due to the systemd service declaration. If you decide to use the raw package please note invoking Cue, on startup, is up to you. 
+<!-- TODO: Finish -->
+
+
+</details>
 
 
 ## Resources 
