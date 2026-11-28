@@ -10,8 +10,8 @@
 > [!WARNING]
 > In-Progress
 
-<details> 
-<summmary>Nix-Flake Users</summary>
+<details>
+<summary> Nix-Flake Users </summary>
 
 The flake provided in this repository contains both a package declaration; aswell as some home manager options.
 
@@ -43,8 +43,11 @@ services.cue = {
 
 
 2. Standard Package 
-> [!WARNING]
-> Using the Home manager module is preferred due to the systemd service declaration. If you decide to use the raw package please note invoking Cue, on startup, is up to you. 
+
+> [!WARNING]  
+> Using the Home manager module is preferred due to the systemd service declaration.   
+> If you decide to use the raw package please note invoking Cue, on startup, is up to you.   
+
 <!-- TODO: Finish -->
 
 
