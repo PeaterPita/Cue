@@ -57,3 +57,4 @@ services.cue = {
 ## Resources 
 - [The Wayland Book](https://wayland-book.com/)
 - [Wayland.App zwlr_layer_shell_v1](https://wayland.app/protocols/wlr-layer-shell-unstable-v1)
+- [Freedesktop sd_bus_message_read](https://www.freedesktop.org/software/systemd/man/latest/sd_bus_message_read.html)
