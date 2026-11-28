@@ -13,7 +13,7 @@
 <details>
 <summary> Nix-Flake Users </summary>
 
-The flake provided in this repository contains both a package declaration; aswell as some home manager options.
+The flake provided in this repository contains both a package declaration; along with a home manager module.
 
 
 Add the Cue Flake Input 
@@ -29,17 +29,21 @@ Now cue can either be used through the package, or through the HM module. Below 
 1. HM Module (Recommended)
 
 ```nix 
-
 # The module first needs importing
 imports = [inputs.cue.homeManagerModules.cue];
-
 # ...
 
 services.cue = {
     enable = true;
-};
+    package = ...;
+    config = {...};
+    extraConfig = ''
 
+    '';
+};
 ```
+
+For the remaining configuration options see. [Configuration](#configuration)
 
 
 2. Standard Package 
@@ -52,6 +56,20 @@ services.cue = {
 
 
 </details>
+
+
+## Configuration 
+> [!WARNING]
+> In-Progress
+
+
+## Development
+This project uses a Nix Flake to provide a Devshell for development. Enter this shell using 
+```bash 
+cd cue
+nix develop .
+```
+
 
 
 ## Resources 
