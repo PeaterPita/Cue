@@ -21,6 +21,6 @@
         default = cue;
       };
 
-      devShells.${system}.default = pkgs.mkShell { inputFrom = [ self.packages.${system}.cue ]; };
+      devShells.${system}.default = pkgs.mkShell { inputsFrom = [ self.packages.${system}.cue ]; };
     };
 }

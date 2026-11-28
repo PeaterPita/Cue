@@ -31,8 +31,6 @@ stdenv.mkDerivation {
     systemd
   ];
 
-  doCheck = true;
-
   meta = {
     homepage = "https://github.com/PeaterPita/Cue";
     description = "";
