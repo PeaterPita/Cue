@@ -24,7 +24,7 @@ cue = {
 };
 ```
 
-Now cue can either be used through the package, or through the HM module. Below are both options 
+Now cue can either be used through the package, or the HM module. Below are both options 
 
 1. HM Module (Recommended)
 
@@ -49,8 +49,8 @@ For the remaining configuration options see. [Configuration](#configuration)
 2. Standard Package 
 
 > [!WARNING]  
-> Using the Home manager module is preferred due to the systemd service declaration.   
-> If you decide to use the raw package please note invoking Cue, on startup, is up to you.   
+> Using the Home manager module is preferred due to the systemd service declaration and configuration options.     
+> If you decide to use the raw package please note invoking Cue, and writing the configurations is up to you.
 
 <!-- TODO: Finish -->
 
@@ -65,7 +65,7 @@ For the remaining configuration options see. [Configuration](#configuration)
 
 <!-- TODO: None of this is actually implemented yet -->
 
-Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HOME for a `config.toml`. 
+Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HOME for a `config.toml`.   
 If a config file cannot be found, and one is not passed in through the `-c` flag; Cue will default to the below configuration:
 ```toml
 
