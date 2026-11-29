@@ -63,6 +63,18 @@ For the remaining configuration options see. [Configuration](#configuration)
 > In-Progress
 
 
+<!-- TODO: None of this is actually implemented yet -->
+
+Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HOME for a `config.toml`. 
+If a config file cannot be found, and one is not passed in through the `-c` flag; Cue will default to the below configuration:
+```toml
+
+```
+
+
+For all possible configuration options see the [Example Config](./config.example.toml)
+
+
 ## Development
 This project uses a Nix Flake to provide a Devshell for development. Enter this shell using 
 ```bash 
