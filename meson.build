@@ -16,7 +16,7 @@ xdg_shell_sources = wl_mod.scan_xml(xdg_shell_xml)
 
 executable(
   'cue',
-  'src/cue.c',
+  ['src/cue.c', 'src/config.c', 'src/utils.c'],
   layer_shell_sources,
   xdg_shell_sources,
   dependencies: [wayland_client_dep, systemd_dep],

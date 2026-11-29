@@ -1,17 +1,20 @@
+#define _POSIX_C_SOURCE 200809L
+
+#include "config.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <poll.h>
 #include <stdio.h>
-#include <sys/poll.h>
-#include <systemd/sd-bus-protocol.h>
+#include <stdlib.h>
 #include <systemd/sd-bus.h>
-#include <wayland-client-core.h>
-#include <wayland-client-protocol.h>
+#include <unistd.h>
 #include <wayland-client.h>
 
 // TODO: Proper Return Codes
 // > At the moment everything just returns -1. Not helpful
 
 typedef struct {
+  config *config;
+
   struct wl_display *display;
   struct wl_registry *registry;
   sd_bus *bus;
@@ -119,7 +122,52 @@ static int on_player_props_changed(sd_bus_message *msg, void *data,
 }
 
 int main(int argc, char *argv[]) {
+  int opt;
+  const char *override_config = NULL;
+  while ((opt = getopt(argc, argv, "hc:")) != -1) {
+    switch (opt) {
+
+    case 'h':
+      // TODO: Proper usage printing
+      fprintf(stderr, "Usage: %s\n", argv[0]);
+      return 1;
+    case 'c':
+      override_config = optarg;
+      break;
+
+    default:
+      printf("default");
+      break;
+    }
+  }
+
   state state = {0};
+  const char *config_file;
+
+  if (override_config) {
+    config_file = override_config;
+  } else {
+    // USe the default config XDG Config
+    // TODO: Potentially expand line and file aborting into debug macro? like
+    // panic
+    fprintf(stderr,
+            "Default config is not implemented yet, [FILE] %s [LINE] %d\n",
+            __FILE__, __LINE__);
+    abort();
+  }
+
+  if (config_file) {
+    // Load config
+    if (load_config_path(state.config, config_file) != 0) {
+      fprintf(stderr, "Cue failed to load the config file\n");
+      return -1;
+    }
+  } else {
+
+    // TODO: Handle missing config file better
+    fprintf(stderr, "Config file not found. Aborting\n");
+    abort();
+  }
 
   state.display = wl_display_connect(NULL);
   if (!state.display) {
