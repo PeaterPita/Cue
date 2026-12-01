@@ -82,6 +82,7 @@ cd cue
 nix develop .
 ```
 
+Additional Third-Party files can be found in the [include](./include/) directory. And are published under their own licenses.
 
 
 ## Resources 

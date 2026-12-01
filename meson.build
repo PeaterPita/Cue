@@ -25,5 +25,6 @@ executable(
     xdg_shell_sources,
   ],
   dependencies: [wayland_client_dep, systemd_dep],
+  include_directories: include_directories('./include/'),
   install: true,
 )
