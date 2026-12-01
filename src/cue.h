@@ -2,7 +2,16 @@
 #define CUE_H
 
 #include "config.h"
+#include <stdint.h>
 #include <systemd/sd-bus.h>
+
+typedef struct {
+  char title[256];
+  char artist[256];
+  char artUrl[256];
+  uint64_t length;
+
+} mpris;
 
 typedef struct {
   config *config;

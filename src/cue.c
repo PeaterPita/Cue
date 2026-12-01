@@ -1,4 +1,3 @@
-
 #include "cue.h"
 #include "config.h"
 #include "utils.h"
@@ -215,12 +214,9 @@ int main(int argc, char *argv[]) {
       {.fd = wl_display_get_fd(state.display), .events = POLLIN},
       {.fd = sd_bus_get_fd(state.bus), .events = POLLIN}};
 
-  fprintf(stdout, "All initalisation passed. Entering polling loop...\n");
+  fprintf(stdout, "All initalisation passed; Entering polling loop...\n");
   // Main Polling Loop
   while (1) {
-
-    // TODO: Remove
-    printf("Config mode value: %s\n", state.config->mode);
 
     while (sd_bus_process(state.bus, NULL) > 0) {
     }

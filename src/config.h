@@ -1,8 +1,10 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+typedef enum { MODE_TIMER, MODE_PERSISTENT, MODE_DRAWER } config_mode;
+
 typedef struct {
-  char *mode;
+  config_mode mode;
 } config;
 
 int parse_config_line(char *line, config *config);
