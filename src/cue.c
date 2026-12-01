@@ -1,6 +1,7 @@
 
 #include "cue.h"
 #include "config.h"
+#include "utils.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <poll.h>
 #include <stdio.h>
@@ -134,7 +135,7 @@ int main(int argc, char *argv[]) {
   }
 
   state state = {0};
-  const char *config_file;
+  const char *config_file = NULL;
 
   state.config = malloc(sizeof(config));
   if (!state.config) {
@@ -145,13 +146,20 @@ int main(int argc, char *argv[]) {
   if (override_config) {
     config_file = override_config;
   } else {
-    // Use the default config XDG Config
-    // TODO: Potentially expand line and file aborting into debug macro? like
-    // panic
-    fprintf(stderr,
-            "Finding config is not implemented yet, [FILE] %s [LINE] %d\n",
-            __FILE__, __LINE__);
-    abort();
+
+    // TODO: Add same logic for XDG_CONFIG_HOME
+    //  At least personally the XDG var is empty, so not a huge concern for now
+
+    const char *home = getenv("HOME");
+    char path[256];
+    if (home) {
+      snprintf(path, sizeof(path), "%s/.config/cue/config.toml", home);
+      if (check_file_access(path) != 0) {
+        fprintf(stderr, "Could not access found config at $HOME.\n");
+        return -1;
+      }
+      config_file = path;
+    }
   }
 
   if (config_file) {
