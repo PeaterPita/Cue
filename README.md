@@ -1,4 +1,7 @@
 <div align="center">
+    <picture>
+        <img src="assets/Cue.svg"/>
+    </picture>
     <h1> Cue </h1>
 </div>
 
@@ -65,9 +68,11 @@ For the remaining configuration options see. [Configuration](#configuration)
 
 <!-- TODO: None of this is actually implemented yet -->
 
-Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HOME for a `config.toml`.   
+Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HOME for a `config.toml`.     
 If a config file cannot be found, and one is not passed in through the `-c` flag; Cue will default to the below configuration:
 ```toml
+
+mode = "timer";
 
 ```
 
