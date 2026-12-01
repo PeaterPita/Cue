@@ -1,4 +1,6 @@
 project('cue', 'c', default_options: ['c_std=c99'], meson_version: '>=1.8.0')
+add_project_arguments('-D_POSIX_C_SOURCE=200809L', language: 'c')
+
 wl_mod = import('wayland')
 
 systemd_dep = dependency('libsystemd')

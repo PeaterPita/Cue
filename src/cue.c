@@ -1,4 +1,3 @@
-#define _POSIX_C_SOURCE 200809L
 
 #include "config.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
@@ -144,14 +143,20 @@ int main(int argc, char *argv[]) {
   state state = {0};
   const char *config_file;
 
+  state.config = malloc(sizeof(config));
+  if (!state.config) {
+    fprintf(stderr, "Could not allocate space for config struct\n");
+    return -1;
+  }
+
   if (override_config) {
     config_file = override_config;
   } else {
-    // USe the default config XDG Config
+    // Use the default config XDG Config
     // TODO: Potentially expand line and file aborting into debug macro? like
     // panic
     fprintf(stderr,
-            "Default config is not implemented yet, [FILE] %s [LINE] %d\n",
+            "Finding config is not implemented yet, [FILE] %s [LINE] %d\n",
             __FILE__, __LINE__);
     abort();
   }
@@ -162,12 +167,15 @@ int main(int argc, char *argv[]) {
       fprintf(stderr, "Cue failed to load the config file\n");
       return -1;
     }
-  } else {
+    fprintf(stdout, "Config loaded successfully..\n");
 
-    // TODO: Handle missing config file better
-    fprintf(stderr, "Config file not found. Aborting\n");
-    abort();
+  } else {
+    fprintf(stderr, "No config file found or supplied. Falling back to default "
+                    "configuration.\n");
+    apply_default_config(state.config);
   }
+
+  fprintf(stdout, "Config initalised...\n");
 
   state.display = wl_display_connect(NULL);
   if (!state.display) {
@@ -197,7 +205,7 @@ int main(int argc, char *argv[]) {
                             "PropertiesChanged", on_player_props_changed, NULL);
 
   if (res < 0) {
-    fprintf(stderr, "Failed to match on PropertiesChanged");
+    fprintf(stderr, "Failed to match on PropertiesChanged\n");
     return -1;
   }
 
@@ -206,8 +214,13 @@ int main(int argc, char *argv[]) {
       {.fd = wl_display_get_fd(state.display), .events = POLLIN},
       {.fd = sd_bus_get_fd(state.bus), .events = POLLIN}};
 
+  fprintf(stdout, "All initalisation passed. Entering polling loop...\n");
   // Main Polling Loop
   while (1) {
+
+    // TODO: Remove
+    printf("Config mode value: %s\n", state.config->mode);
+
     while (sd_bus_process(state.bus, NULL) > 0) {
     }
     fds[1].events = sd_bus_get_events(state.bus);
@@ -226,6 +239,7 @@ int main(int argc, char *argv[]) {
     }
   }
 
+  // Cleanup
   if (state.registry) {
     wl_registry_destroy(state.registry);
   }
