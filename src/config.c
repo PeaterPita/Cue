@@ -11,7 +11,10 @@ void apply_default_config(config *cfg) {
     return;
   }
 
-  cfg->mode = "timer";
+  memset(cfg, 0, sizeof(*cfg));
+
+  // TODO: strdup helper? Currently using toml-c impl
+  cfg->mode = STRDUP("timer");
 }
 
 // TODO: Properly apply TOML config overlay

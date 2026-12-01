@@ -1,4 +1,5 @@
 
+#include "cue.h"
 #include "config.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <poll.h>
@@ -10,14 +11,6 @@
 
 // TODO: Proper Return Codes
 // > At the moment everything just returns -1. Not helpful
-
-typedef struct {
-  config *config;
-
-  struct wl_display *display;
-  struct wl_registry *registry;
-  sd_bus *bus;
-} state;
 
 static void registry_global() {
   // fprintf(stderr, "TODO: Implement\n");
