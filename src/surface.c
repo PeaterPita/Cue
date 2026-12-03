@@ -32,6 +32,8 @@ int test_buffer(struct wl_shm *shm, struct wl_buffer **buf, int w, int h,
     ((uint32_t *)shmbuf)[i] = color;
   }
 
+  munmap(shmbuf, w * h * 4);
+
   struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, w * h * 4);
   if (!pool) {
     fprintf(stderr, "Error with the shm pool");
