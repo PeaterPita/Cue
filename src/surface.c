@@ -1,8 +1,50 @@
 #include "src/cue.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <stdint.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+#include <unistd.h>
 #include <wayland-client-core.h>
 #include <wayland-client-protocol.h>
+
+int test_buffer(struct wl_shm *shm, struct wl_buffer **buf, int w, int h,
+                uint32_t color) {
+
+  printf("Creating test buffer\n");
+
+  int fd;
+  char name[] = "/tmp/cue-shm-XXXXXX";
+  if ((fd = mkstemp(name)) == -1) {
+    fprintf(stderr, "Failed to create temporary shm fd");
+    return -1;
+  }
+
+  unlink(name);
+  printf("unlinked\n");
+  ftruncate(fd, w * h * 4);
+
+  void *shmbuf =
+      mmap(NULL, w * h * 4, PROT_WRITE | PROT_READ, MAP_SHARED, fd, 0);
+
+  printf("Filling buffer with color\n");
+  // Rendering
+  for (int i = 0; i < w * h; i++) {
+    ((uint32_t *)shmbuf)[i] = color;
+  }
+
+  struct wl_shm_pool *pool = wl_shm_create_pool(shm, fd, w * h * 4);
+  if (!pool) {
+    fprintf(stderr, "Error with the shm pool");
+    return -1;
+  }
+
+  *buf =
+      wl_shm_pool_create_buffer(pool, 0, w, h, w * 4, WL_SHM_FORMAT_ARGB8888);
+
+  wl_shm_pool_destroy(pool);
+  close(fd);
+  return 0;
+}
 
 ////////////////////////////////
 //                            //
@@ -51,6 +93,18 @@ static void layer_surface_configure(void *data,
   zwlr_layer_surface_v1_ack_configure(layer_surface, serial);
 
   // TODO: Render
+
+  struct wl_buffer *buf = NULL;
+  if (test_buffer(state->shm, &buf, 100, 100, 0xFFFF4312) < 0) {
+    fprintf(stderr, "testing buffer failed\n");
+    // TODO: exit / return
+  }
+
+  wl_surface_attach(state->surface, buf, 0, 0);
+  wl_surface_damage_buffer(state->surface, 0, 0, 100, 100);
+
+  wl_surface_commit(state->surface);
+  wl_display_flush(state->display);
 }
 
 static void layer_surface_closed() {}
@@ -91,9 +145,7 @@ int init_surface(state *state) {
 
 int ensure_surface(state *state, int w, int h) {
 
-  if (state->surface) {
-    // TODO: Destroy surface
-  }
+  printf("Surface creating...\n");
 
   state->surface = wl_compositor_create_surface(state->compositor);
   if (!state->surface) {

@@ -1,107 +1,17 @@
 #include "cue.h"
 #include "config.h"
+#include "sdbus.h"
 #include "surface.h"
 #include "utils.h"
-#include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <systemd/sd-bus.h>
 #include <unistd.h>
+#include <wayland-client-core.h>
 #include <wayland-client.h>
 
 // TODO: Proper Return Codes
 // > At the moment everything just returns -1. Not helpful
-
-// fmt: off
-// TODO: Remove metadata table
-// Metadata Types Structure
-//
-// mpris:artUrl         (s)
-// mpris:length         (x)
-// mpris:trackid        (o)
-// xesam:album          (s)
-// xesam:albumArtist    (as)
-// xesam:artist         (as)
-// xesam:contentCreated (s)
-// xesam:discNumber     (d)
-// xesam:genre          (as)
-// xesam:lastUsed       (s)
-// xesam:title          (s)
-// xesam:trackNumber    (d)
-// xesam:useCount       (d)
-//
-// fmt: on
-//
-
-static int on_player_props_changed(sd_bus_message *msg, void *data,
-                                   sd_bus_error *err) {
-
-  const char *sender = sd_bus_message_get_sender(msg);
-  if (sd_bus_message_read(msg, "s", NULL) < 0) {
-    fprintf(stderr, "Message could not be read");
-    return -1;
-  }
-
-  if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_ARRAY, "{sv}") < 0) {
-    fprintf(stderr, "Could not enter the container");
-    return -1;
-  }
-
-  while (sd_bus_message_enter_container(msg, SD_BUS_TYPE_DICT_ENTRY, "sv") >
-         0) {
-    const char *property = NULL;
-
-    if (sd_bus_message_read(msg, "s", &property) < 0) {
-      fprintf(stderr, "CRASH");
-      return -1;
-    }
-
-    printf("%s\n", property);
-
-    if (strcmp(property, "PlaybackStatus") == 0) {
-      // Playback Update Message
-    } else if (strcmp(property, "Metadata") == 0) {
-      // New Song / Player Message
-
-      if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_VARIANT, "a{sv}") <
-          0) {
-        fprintf(stderr, "Failed to enter variant container of metadata");
-        return -1;
-      }
-
-      if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_ARRAY, "{sv}") < 0) {
-        fprintf(stderr, "Failed to enter metadata array");
-        return -1;
-      }
-
-      int i = 0;
-      while (sd_bus_message_enter_container(msg, SD_BUS_TYPE_DICT_ENTRY, "sv") >
-             0) {
-
-        if (sd_bus_message_read(msg, "s", &property) < 0) {
-          fprintf(stderr, "Property does not have a string name?\n");
-          return -1;
-        }
-
-        printf("%d: %s\n", i++, property);
-
-        sd_bus_message_skip(msg, "v");
-
-        if (sd_bus_message_exit_container(msg) < 0) {
-          fprintf(stderr, "Could not exit container\n");
-          return -1;
-        }
-
-        // TODO: Back walk out nested containers
-      }
-    }
-  }
-
-  printf("[%s] Properties Changed\n", sender ? sender : "Unknown");
-
-  return 2;
-}
 
 int main(int argc, char *argv[]) {
   int opt;
@@ -177,9 +87,10 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  res = sd_bus_match_signal(state.bus, NULL, NULL, "/org/mpris/MediaPlayer2",
-                            "org.freedesktop.DBus.Properties",
-                            "PropertiesChanged", on_player_props_changed, NULL);
+  res =
+      sd_bus_match_signal(state.bus, NULL, NULL, "/org/mpris/MediaPlayer2",
+                          "org.freedesktop.DBus.Properties",
+                          "PropertiesChanged", on_player_props_changed, &state);
 
   if (res < 0) {
     fprintf(stderr, "Failed to match on PropertiesChanged\n");
@@ -197,6 +108,10 @@ int main(int argc, char *argv[]) {
 
   // Main Polling Loop
   while (1) {
+    while (wl_display_prepare_read(state.display) != 0) {
+      wl_display_dispatch_pending(state.display);
+    }
+    wl_display_flush(state.display);
 
     while (sd_bus_process(state.bus, NULL) > 0) {
     }
@@ -208,6 +123,14 @@ int main(int argc, char *argv[]) {
     }
 
     // Wayland First
+
+    if (fds[0].revents) {
+      wl_display_read_events(state.display);
+      wl_display_dispatch_pending(state.display);
+
+    } else {
+      wl_display_cancel_read(state.display);
+    }
 
     // DBus
     if (fds[1].revents) {

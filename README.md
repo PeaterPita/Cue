@@ -72,7 +72,7 @@ Cue can be configured through simple TOML file(s), and will search XDG_CONFIG_HO
 If a config file cannot be found, and one is not passed in through the `-c` flag; Cue will default to the below configuration:
 ```toml
 
-mode = "timer";
+mode = "timer"
 
 ```
 
