@@ -28,6 +28,8 @@ typedef struct {
   struct zwlr_layer_surface_v1 *layer_surface;
 
   sd_bus *bus;
+  int timerfd;
+
 } state;
 
 #endif

@@ -1,6 +1,34 @@
 #include "sdbus.h"
+#include "src/config.h"
 #include "surface.h"
+#include <sys/timerfd.h>
 #include <systemd/sd-bus.h>
+
+static void set_timer(int timerfd, int ms) {
+  printf("Setting the timerfd to %dms\n", ms);
+  struct itimerspec its = {
+      .it_value = {.tv_sec = ms / 1000, .tv_nsec = (ms % 1000) * 1000000},
+
+      .it_interval = {0}};
+
+  timerfd_settime(timerfd, 0, &its, NULL);
+}
+
+static void render_mode(state *state) {
+
+  ensure_surface(state, 100, 100);
+
+  switch (state->config->mode) {
+
+  case MODE_TIMER:
+    set_timer(state->timerfd, 5000);
+    break;
+  case MODE_PERSISTENT:
+    break;
+  case MODE_DRAWER:
+    break;
+  }
+}
 
 // fmt: off
 // TODO: Remove metadata table
@@ -86,11 +114,12 @@ int on_player_props_changed(sd_bus_message *msg, void *data,
 
         // TODO: Back walk out nested containers
       }
+
+      render_mode(state);
     }
   }
 
   printf("[%s] Properties Changed\n", sender ? sender : "Unknown");
-  ensure_surface(state, 100, 100);
 
   return 2;
 }

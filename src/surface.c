@@ -120,6 +120,8 @@ static const struct zwlr_layer_surface_v1_listener layer_surface_listener = {
 //         //
 /////////////
 int init_surface(state *state) {
+  // TODO: Better name. this inits all the stuff around a surface. Like the
+  // display
 
   state->display = wl_display_connect(NULL);
   if (!state->display) {
@@ -143,9 +145,29 @@ int init_surface(state *state) {
   return 0;
 }
 
+void destroy_surface(state *state) {
+  if (state->layer_surface) {
+    zwlr_layer_surface_v1_destroy(state->layer_surface);
+    state->layer_surface = NULL;
+  }
+
+  if (state->surface) {
+    wl_surface_destroy(state->surface);
+    state->surface = NULL;
+  }
+
+  if (state->display) {
+    wl_display_flush(state->display);
+  }
+}
+
 int ensure_surface(state *state, int w, int h) {
 
-  printf("Surface creating...\n");
+  // TODO: Not sure if destroying the surface and recreating it is the best idea
+  // Or if resizing the pre-existing one is.
+  if (state->surface) {
+    destroy_surface(state);
+  }
 
   state->surface = wl_compositor_create_surface(state->compositor);
   if (!state->surface) {

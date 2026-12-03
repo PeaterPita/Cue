@@ -1,3 +1,6 @@
+// TODO: I dont love having gnu source here
+// Required for timerfd but memfd was able to be avoided before
+#define _GNU_SOURCE
 #include "cue.h"
 #include "config.h"
 #include "sdbus.h"
@@ -6,6 +9,7 @@
 #include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/timerfd.h>
 #include <unistd.h>
 #include <wayland-client-core.h>
 #include <wayland-client.h>
@@ -97,14 +101,17 @@ int main(int argc, char *argv[]) {
     return -1;
   }
 
-  // TODO: Timer FD
-  struct pollfd fds[2] = {
+  state.timerfd = timerfd_create(CLOCK_MONOTONIC, TFD_NONBLOCK | TFD_CLOEXEC);
+
+  struct pollfd fds[3] = {
       {.fd = wl_display_get_fd(state.display), .events = POLLIN},
-      {.fd = sd_bus_get_fd(state.bus), .events = POLLIN}};
+      {.fd = sd_bus_get_fd(state.bus), .events = POLLIN},
+      {.fd = state.timerfd, .events = POLLIN}};
 
   fprintf(stdout, "All initalisation passed; Entering polling loop...\n");
 
-  ensure_surface(&state, 100, 100);
+  // TODO: In drawer (and maybe persistent) modes, create the surface once at
+  // start
 
   // Main Polling Loop
   while (1) {
@@ -117,7 +124,7 @@ int main(int argc, char *argv[]) {
     }
     fds[1].events = sd_bus_get_events(state.bus);
 
-    if (poll(fds, 2, -1) < 0) {
+    if (poll(fds, 3, -1) < 0) {
       wl_display_cancel_read(state.display);
       break;
     }
@@ -137,9 +144,23 @@ int main(int argc, char *argv[]) {
       while (sd_bus_process(state.bus, NULL) > 0) {
       }
     }
+
+    // Timer
+    if (fds[2].revents) {
+      uint64_t exp;
+      if (read(state.timerfd, &exp, sizeof(exp)) > 0 &&
+          state.config->mode == MODE_TIMER) {
+        destroy_surface(&state);
+      }
+    }
   }
 
   // Cleanup
+
+  destroy_surface(&state);
+  close(state.timerfd);
+  sd_bus_unref(state.bus);
+
   if (state.registry) {
     wl_registry_destroy(state.registry);
   }
