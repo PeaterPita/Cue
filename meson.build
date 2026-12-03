@@ -21,6 +21,7 @@ executable(
   [
     'src/cue.c',
     'src/config.c',
+    'src/surface.c',
     'src/utils.c',
 
     layer_shell_sources,

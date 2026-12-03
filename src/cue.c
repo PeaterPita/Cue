@@ -1,5 +1,6 @@
 #include "cue.h"
 #include "config.h"
+#include "surface.h"
 #include "utils.h"
 #include "wlr-layer-shell-unstable-v1-client-protocol.h"
 #include <poll.h>
@@ -11,18 +12,6 @@
 
 // TODO: Proper Return Codes
 // > At the moment everything just returns -1. Not helpful
-
-static void registry_global() {
-  // fprintf(stderr, "TODO: Implement\n");
-  // abort();
-}
-
-static void registry_global_remove() {}
-
-static const struct wl_registry_listener registry_listener = {
-    .global = registry_global,
-    .global_remove = registry_global_remove,
-};
 
 // fmt: off
 // TODO: Remove metadata table
@@ -110,6 +99,7 @@ static int on_player_props_changed(sd_bus_message *msg, void *data,
   }
 
   printf("[%s] Properties Changed\n", sender ? sender : "Unknown");
+
   return 2;
 }
 
@@ -177,20 +167,7 @@ int main(int argc, char *argv[]) {
 
   fprintf(stdout, "Config initalised...\n");
 
-  state.display = wl_display_connect(NULL);
-  if (!state.display) {
-    fprintf(stderr, "Failed to connect to the wayland display\n");
-    return -1;
-  }
-
-  state.registry = wl_display_get_registry(state.display);
-  if (!state.registry) {
-    fprintf(stderr, "Something went wrong getting the displays registry\n");
-    return -1;
-  }
-
-  wl_registry_add_listener(state.registry, &registry_listener, NULL);
-  wl_display_roundtrip(state.display);
+  init_surface(&state);
 
   int res;
 
@@ -215,6 +192,9 @@ int main(int argc, char *argv[]) {
       {.fd = sd_bus_get_fd(state.bus), .events = POLLIN}};
 
   fprintf(stdout, "All initalisation passed; Entering polling loop...\n");
+
+  ensure_surface(&state, 100, 100);
+
   // Main Polling Loop
   while (1) {
 
