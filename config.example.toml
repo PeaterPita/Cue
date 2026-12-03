@@ -8,9 +8,14 @@ import = ["a.toml", "../b.toml"]
 # Drawer:
 mode = "timer"  # timer | persistent | drawer
 
-[timer]
+# Internal timer duration
+# In Timer mode this controls how long Cue will appear for
+timer_duration = 5000
 
-[persistent]
+[layout]
+show_controls = false
+show_art = false
+show_scrub_bar = false
 
 [drawer]
 
