@@ -34,6 +34,7 @@ void apply_default_config(config *cfg) {
   memset(cfg, 0, sizeof(*cfg));
 
   cfg->mode = MODE_TIMER;
+  cfg->timer_ms = 5000;
 }
 
 // TODO: Properly apply TOML config overlay
@@ -41,11 +42,19 @@ int apply_config(config *config, toml_table_t *config_root) {
 
   toml_value_t res;
 
-  if ((res = toml_table_string(config_root, "mode")).ok && res.u.s) {
+  if ((res = toml_table_string(config_root, "mode")).ok) {
     if (config_parse_mode(res.u.s, &config->mode) != 0) {
       fprintf(stderr, "Error parsing supplied mode option");
       return -1;
     }
+  }
+
+  if ((res = toml_table_int(config_root, "timer_duration")).ok) {
+    if (res.u.i < 0) {
+      fprintf(stderr, "Timer duration cannot be less than 0");
+      return -1;
+    }
+    config->timer_ms = res.u.i;
   }
 
   return 0;
