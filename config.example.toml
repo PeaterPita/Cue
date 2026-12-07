@@ -13,6 +13,9 @@ mode = "timer"  # timer | persistent | drawer
 timer_duration = 5000
 
 [layout]
+width = 100
+height = 100
+
 show_controls = false
 show_art = false
 show_scrub_bar = false
