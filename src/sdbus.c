@@ -20,8 +20,11 @@ static void set_timer(int timerfd, int ms) {
 
 static void render_mode(state *state) {
 
+  // TODO: Add mpris struct printing "method"
   printf("Playback Status: %u\n", state->mpris->status);
   printf("ArtUrl %s\n", state->mpris->artUrl);
+  printf("Album Name %s\n", state->mpris->album);
+  printf("artist Name %s\n", state->mpris->artist);
   ensure_surface(state, 100, 100);
 
   switch (state->config->mode) {
@@ -61,6 +64,32 @@ static int handle_playback_msg(sd_bus_message *msg, mpris *out) {
     fprintf(stderr, "Unknown playback status\n");
   }
 
+  return 0;
+}
+
+static int handle_property_s(sd_bus_message *msg, char *out, int out_size) {
+  const char *value = NULL;
+  if (out_size <= 0) {
+    fprintf(stderr, "Out buffer size cannot be less than zero\n");
+    return -1;
+  }
+
+  if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_VARIANT, "s") < 0) {
+    fprintf(stderr, "Failed to enter variant\n");
+    return -1;
+  }
+
+  if (sd_bus_message_read(msg, "s", &value) < 0) {
+    fprintf(stderr, "Error reading string property value\n");
+    return -1;
+  }
+
+  if (sd_bus_message_exit_container(msg) < 0) {
+    fprintf(stderr, "Failed to exit\n");
+    return -1;
+  }
+
+  snprintf(out, out_size, "%s", value);
   return 0;
 }
 
@@ -104,23 +133,43 @@ static int handle_metadata_msg(sd_bus_message *msg, mpris *out) {
 
     // Handle all properties start
     if (strcmp(property, "mpris:artUrl") == 0) {
-      const char *url = NULL;
-      if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_VARIANT, "s") < 0) {
-        fprintf(stderr, "Failed to enter art container");
+      if (handle_property_s(msg, out->artUrl, sizeof(out->artUrl)) < 0) {
+        fprintf(stderr, "Failed to correctly set artUrl");
+      }
+    } else if (strcmp(property, "xesam:album") == 0) {
+      if (handle_property_s(msg, out->album, sizeof(out->album)) < 0) {
+        fprintf(stderr, "Failed to correctly set albumn name");
+      }
+    } else if (strcmp(property, "xesam:title") == 0) {
+      if (handle_property_s(msg, out->title, sizeof(out->title)) < 0) {
+        fprintf(stderr, "Failed to set song title");
+      }
+    } else if (strcmp(property, "xesam:artist") == 0) {
+      const char *artist = NULL;
+
+      if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_VARIANT, "as") < 0) {
+        fprintf(stderr, "Failed to enter variant");
         return -1;
       }
 
-      if (sd_bus_message_read(msg, "s", &url) < 0) {
-        fprintf(stderr, "Error reading art URL");
+      if (sd_bus_message_enter_container(msg, SD_BUS_TYPE_ARRAY, "s") < 0) {
+        fprintf(stderr, "Failed to enter artist array");
         return -1;
       }
 
-      if (sd_bus_message_exit_container(msg) < 0) {
-        fprintf(stderr, "Failed to exit");
+      if (sd_bus_message_read(msg, "s", &artist) < 0) {
+        fprintf(stderr, "Failed to read first artist value");
         return -1;
       }
 
-      snprintf(out->artUrl, sizeof(out->artUrl), "%s", url);
+      while (!sd_bus_message_at_end(msg, 0)) {
+        sd_bus_message_skip(msg, "s");
+      }
+
+      sd_bus_message_exit_container(msg);
+      sd_bus_message_exit_container(msg);
+
+      snprintf(out->artist, sizeof(out->artist), "%s", artist);
 
     } else {
       fprintf(stderr, "Unhandled Property: %s\n", property);

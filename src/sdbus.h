@@ -14,7 +14,6 @@ typedef struct {
   char album[256];
   char artUrl[256];
   mpris_enum_status status;
-  uint64_t length;
 } mpris;
 
 int on_player_props_changed(sd_bus_message *msg, void *data, sd_bus_error *err);
