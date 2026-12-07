@@ -59,9 +59,9 @@ int main(int argc, char *argv[]) {
       snprintf(path, sizeof(path), "%s/.config/cue/config.toml", home);
       if (check_file_access(path) != 0) {
         fprintf(stderr, "Could not access found config at $HOME.\n");
-        return -1;
+      } else {
+        config_file = path;
       }
-      config_file = path;
     }
   }
 
